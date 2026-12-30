@@ -1,0 +1,12 @@
+[
+  { "antes": "Nos termos do art. 5º, LXXVIII, § 1º, da CF, c/c o art. 4º do CPC/15, a parte tem direito à razoável duração do processo.",
+    "depois": "Nos termos do artigo quinto, inciso LXXVIII, parágrafo primeiro, da Constituição Federal, combinado com o artigo quarto do CPC de 2015, a parte tem direito à razoável duração do processo." },
+  { "antes": "AgInt no AREsp nº 1.234.567/SP, 3ª Turma, DJe 10/05/2020 (v.u.). Incide a Súmula 7/STJ.",
+    "depois": "agravo interno no agravo em recurso especial número 1.234.567, São Paulo, terceira Turma, Diário da Justiça eletrônico 10/05/2020 (votação unânime). Incide a Súmula 7 do STJ." },
+  { "antes": "Art. 1º Esta Lei altera a Lei nº 8.078/90 e a LC 101/2000.",
+    "depois": "artigo primeiro Esta Lei altera a Lei número 8.078 de 1990 e a Lei Complementar 101 de 2000." },
+  { "antes": "Violados os arts. 186 e 927, § único, do CC e o art. 14, § 3º, II, do CDC.",
+    "depois": "Violados os artigos 186 e 927, parágrafo único, do Código Civil e o artigo 14, parágrafo terceiro, inciso II, do CDC." },
+  { "antes": "O MM. Juiz da 23ª Vara, na r. sentença de fls. 120, acolheu o pedido.",
+    "depois": "O Meritíssimo Juiz da vigésima terceira Vara, na respeitável sentença de folhas 120, acolheu o pedido." }
+]

@@ -1,0 +1,18 @@
+name: Leitura errada
+description: O texto foi lido errado ou uma troca atrapalhou
+body:
+  - type: textarea
+    id: frase
+    attributes:
+      label: Frase
+      description: Sem nome de parte, CPF ou texto sigiloso.
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Como deveria ser lida
+    validations: { required: true }
+  - type: input
+    id: leitor
+    attributes:
+      label: Leitor de tela e voz

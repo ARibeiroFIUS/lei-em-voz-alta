@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lei em Voz Alta</title>
+<style>
+:root { --fundo:#fbfaf7; --tinta:#1b1f24; --suave:#56606b; --linha:#7b848d; --cor:#0b5c56; --sobre:#fff; --marca:#d8efe9; }
+@media (prefers-color-scheme: dark) { :root { --fundo:#14181c; --tinta:#eef1f3; --suave:#b3bcc4; --linha:#77828c; --cor:#7fd6c8; --sobre:#0d1a18; --marca:#1f4640; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--fundo); color:var(--tinta); font:1.125rem/1.6 system-ui, sans-serif; }
+main { max-width:44rem; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+h1 { font-size:clamp(2.2rem,7vw,3.4rem); line-height:1.05; letter-spacing:-.03em; margin:0 0 1rem; }
+h2 { font-size:1.35rem; margin:2.75rem 0 .5rem; }
+.guia { font-size:1.25rem; max-width:36rem; margin:0 0 2rem; }
+label { display:block; font-weight:600; margin-bottom:.4rem; }
+textarea { width:100%; min-height:9rem; padding:.9rem; font:inherit; color:inherit; background:transparent; border:2px solid var(--linha); border-radius:.5rem; resize:vertical; }
+.botoes { display:flex; flex-wrap:wrap; gap:.75rem; margin:1rem 0 0; }
+button { min-height:3rem; padding:.6rem 1.2rem; font:inherit; font-weight:600; border-radius:.5rem; border:2px solid var(--cor); background:transparent; color:var(--cor); cursor:pointer; }
+button.principal { background:var(--cor); color:var(--sobre); }
+:focus-visible { outline:3px solid var(--cor); outline-offset:3px; }
+#saida { white-space:pre-wrap; overflow-wrap:anywhere; margin:.25rem 0 0; font-size:1.2rem; }
+mark { background:var(--marca); color:inherit; border-radius:.2rem; padding:0 .1em; }
+.nota { color:var(--suave); font-size:1rem; }
+audio { width:100%; margin:.25rem 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lei em Voz Alta</h1>
+  <p class="guia">Quem não enxerga ouve a lei. Só que o computador não sabe ler “art. 5º, § 1º”. Aqui ele aprende.</p>
+
+  <label for="texto">Cole um trecho de lei, petição ou decisão</label>
+  <textarea id="texto" spellcheck="false">Nos termos do art. 5º, LXXVIII, § 1º, da CF, c/c o art. 4º do CPC/15, a parte tem direito à razoável duração do processo.</textarea>
+  <div class="botoes">
+    <button type="button" class="principal" id="ouvir">Ouvir corrigido</button>
+    <button type="button" id="original">Ouvir sem correção</button>
+    <button type="button" id="parar">Parar</button>
+    <button type="button" id="copiar">Copiar texto corrigido</button>
+  </div>
+  <p id="aviso" class="nota" role="status"></p>
+
+  <h2>Como fica a leitura</h2>
+  <p id="saida"></p>
+
+  <h2>O problema em dois áudios</h2>
+  <p id="r1"><strong>Hoje,</strong> no leitor de tela NVDA com a configuração de fábrica:</p>
+  <audio controls preload="none" src="audio/hoje.mp3" aria-labelledby="r1"></audio>
+  <p id="r2"><strong>Com as regras deste projeto:</strong></p>
+  <audio controls preload="none" src="audio/corrigido.mp3" aria-labelledby="r2"></audio>
+  <p class="nota">Os dois áudios são uma simulação. O texto passou pelo código do NVDA de dezembro de 2026 e foi falado pela voz eSpeak NG.</p>
+
+  <p class="nota">Seu texto não sai deste aparelho por causa desta página. Algumas vozes do navegador usam a internet; a página escolhe uma voz local quando existe.</p>
+</main>
+<script>
+const REGRAS = /* regras:inicio */[["(?<![A-Za-zÀ-ÿ0-9])(?:[Aa]rts\\.|ARTS\\.)\\s?(?=[0-9])", "artigos "], ["(?<![A-Za-zÀ-ÿ0-9])(?:[Aa]rt\\.|ART\\.)\\s?(?=[0-9])", "artigo "], ["§\\s?único|(?<![A-Za-zÀ-ÿ0-9])par\\.\\s?ún(?:ico|\\.)", "parágrafo único"], ["§§\\s?(?=[0-9])", "parágrafos "], ["§\\s?(?=[0-9])", "parágrafo "], ["(?<![A-Za-zÀ-ÿ0-9])(artigos?|parágrafos?) ([1-9])o(?![A-Za-zÀ-ÿ0-9])", "$1 $2º"], ["(?<![A-Za-zÀ-ÿ0-9])(artigos?|parágrafos?) ([1-9])°", "$1 $2º"], ["(?<![A-Za-zÀ-ÿ0-9])incs\\.\\s?(?=[IVXLC]+(?![A-Za-zÀ-ÿ0-9]))", "incisos "], ["(?<![A-Za-zÀ-ÿ0-9])inc\\.\\s?(?=[IVXLC]+(?![A-Za-zÀ-ÿ0-9]))", "inciso "], ["(?<![A-Za-zÀ-ÿ0-9])((?:artigos?|parágrafos?) (?:[0-9.]+[º]?(?:-[A-Z])?|único),? |caput,? )([IVXLC]+)(?![A-Za-zÀ-ÿ0-9])", "$1inciso $2"], ["(?<![A-Za-zÀ-ÿ0-9])al\\.\\s?[\"“'‘]([a-z])[\"”'’]", "alínea $1"], ["(?<![A-Za-zÀ-ÿ0-9])(inciso [IVXLC]+,? )[\"“'‘]([a-z])[\"”'’]", "$1alínea $2"], ["(?<![A-Za-zÀ-ÿ0-9])c/c(?![A-Za-zÀ-ÿ0-9])", "combinado com"], ["(?<![A-Za-zÀ-ÿ0-9])e ss\\.", "e seguintes"], ["(?<![A-Za-zÀ-ÿ0-9])[Nn](?:\\.?\\s?ºs|s)\\.?\\s?(?=[0-9])", "números "], ["(?<![A-Za-zÀ-ÿ0-9])[Nn](?:\\.\\s?[º°o]|[º°]|\\.)\\.?\\s?(?=[0-9])", "número "], ["(?<![A-Za-zÀ-ÿ0-9])fls?\\.\\s?(?=[0-9])", "folhas "], ["(?<![A-Za-zÀ-ÿ0-9])(?:CF|CRFB|CRFB/CF)/(?:19)?88(?![A-Za-zÀ-ÿ0-9])", "Constituição Federal de 1988"], ["(?<![A-Za-zÀ-ÿ0-9])(da|na|pela|à|a) CF(?![A-Za-zÀ-ÿ0-9])", "$1 Constituição Federal"], ["(?<![A-Za-zÀ-ÿ0-9])(do|no|pelo|ao|o) CC(?![A-Za-zÀ-ÿ0-9])(?! ?[0-9]| número)", "$1 Código Civil"], ["(?<![A-Za-zÀ-ÿ0-9])(do|no|pelo|ao|o) CP(?![A-Za-zÀ-ÿ0-9])(?! ?[0-9]| número)", "$1 Código Penal"], ["(?<![A-Za-zÀ-ÿ0-9])LC (?=número |[0-9])", "Lei Complementar "], ["(?<![A-Za-zÀ-ÿ0-9])EC (?=número |[0-9])", "Emenda Constitucional "], ["(?<![A-Za-zÀ-ÿ0-9])MP (?=número |[0-9])", "Medida Provisória "], ["(?<![A-Za-zÀ-ÿ0-9])DL (?=número |[0-9])", "Decreto-Lei "], ["(?<![A-Za-zÀ-ÿ0-9])((?:Lei|Decreto|Complementar|Constitucional|Provisória|Resolução|Portaria)(?: Federal| Estadual| Municipal| Distrital)? (?:número )?[0-9.]+(?:-[0-9]+)?)/((?:18|19|20)[0-9]{2})(?![A-Za-zÀ-ÿ0-9])", "$1 de $2"], ["(?<![A-Za-zÀ-ÿ0-9])((?:Lei|Decreto|Complementar|Constitucional|Provisória|Resolução|Portaria)(?: Federal| Estadual| Municipal| Distrital)? (?:número )?[0-9.]+(?:-[0-9]+)?)/([0-3][0-9])(?![A-Za-zÀ-ÿ0-9])", "$1 de 20$2"], ["(?<![A-Za-zÀ-ÿ0-9])((?:Lei|Decreto|Complementar|Constitucional|Provisória|Resolução|Portaria)(?: Federal| Estadual| Municipal| Distrital)? (?:número )?[0-9.]+(?:-[0-9]+)?)/([4-9][0-9])(?![A-Za-zÀ-ÿ0-9])", "$1 de 19$2"], ["(?<![A-Za-zÀ-ÿ0-9])(CPC|CC|CP|CPP|CLT|CTN|CDC)/((?:19|20)[0-9]{2})(?![A-Za-zÀ-ÿ0-9])", "$1 de $2"], ["(?<![A-Za-zÀ-ÿ0-9])(CPC|CC)/(02|15)(?![A-Za-zÀ-ÿ0-9])", "$1 de 20$2"], ["(?<![A-Za-zÀ-ÿ0-9])(CPC|CDC)/(73|90)(?![A-Za-zÀ-ÿ0-9])", "$1 de 19$2"], ["(?<![A-Za-zÀ-ÿ0-9])SV (?=número |[0-9])", "Súmula Vinculante "], ["(?<![A-Za-zÀ-ÿ0-9])OJ (?=número |[0-9])", "Orientação Jurisprudencial "], ["(?<![A-Za-zÀ-ÿ0-9])((?:Súmulas?|Temas?) (?:números? )?[0-9.]+(?: e [0-9.]+)?)/(STF|STJ|TST|TSE|STM)(?![A-Za-zÀ-ÿ0-9])", "$1 do $2"], ["(?<![A-Za-zÀ-ÿ0-9])AgInt (?=n[oa]s? )", "agravo interno "], ["(?<![A-Za-zÀ-ÿ0-9])AgRg? (?=n[oa]s? )", "agravo regimental "], ["(?<![A-Za-zÀ-ÿ0-9])EDcl (?=n[oa]s? )", "embargos de declaração "], ["(?<![A-Za-zÀ-ÿ0-9])EAREsps?(?![A-Za-zÀ-ÿ0-9])", "embargos de divergência em agravo em recurso especial"], ["(?<![A-Za-zÀ-ÿ0-9])EREsps?(?![A-Za-zÀ-ÿ0-9])", "embargos de divergência em recurso especial"], ["(?<![A-Za-zÀ-ÿ0-9])AREsp(?![A-Za-zÀ-ÿ0-9])", "agravo em recurso especial"], ["(?<![A-Za-zÀ-ÿ0-9])REsp(?![A-Za-zÀ-ÿ0-9])", "recurso especial"], ["(?<![A-Za-zÀ-ÿ0-9])REsps(?![A-Za-zÀ-ÿ0-9])", "recursos especiais"], ["(?<![A-Za-zÀ-ÿ0-9])ARE (?=número |[0-9])", "recurso extraordinário com agravo "], ["(?<![A-Za-zÀ-ÿ0-9])RE (?=número |[0-9])", "recurso extraordinário "], ["(?<![A-Za-zÀ-ÿ0-9])HC (?=número |[0-9])", "habeas corpus "], ["(?<![A-Za-zÀ-ÿ0-9])RHC (?=número |[0-9])", "recurso em habeas corpus "], ["(?<![A-Za-zÀ-ÿ0-9])(?<!Portaria )(?<!Resolução )MS (?=número |[0-9])", "mandado de segurança "], ["(?<![A-Za-zÀ-ÿ0-9])RMS (?=número |[0-9])", "recurso em mandado de segurança "], ["(?<![A-Za-zÀ-ÿ0-9])Rcl (?=número |[0-9])", "reclamação "], ["(?<![A-Za-zÀ-ÿ0-9])r\\. (?=sentença|decisão|despacho|decisum)", "respeitável "], ["(?<![A-Za-zÀ-ÿ0-9])v\\. (?=acórdão|aresto)", "venerando "], ["(?<![A-Za-zÀ-ÿ0-9])MM\\.?ª? (?=Juíza)", "Meritíssima "], ["(?<![A-Za-zÀ-ÿ0-9])MM\\.?º? (?=Juiz|Juízo)", "Meritíssimo "], ["(?<![A-Za-zÀ-ÿ0-9])V\\. ?Ex[.ªa]+", "Vossa Excelência"], ["(?<![A-Za-zÀ-ÿ0-9])(?:v\\. ?u\\.|V\\. ?U\\.)", "votação unânime"], ["(?<![A-Za-zÀ-ÿ0-9])DJe(?![A-Za-zÀ-ÿ0-9])", "Diário da Justiça eletrônico"], ["(?<![A-Za-zÀ-ÿ0-9])DOU(?![A-Za-zÀ-ÿ0-9])", "Diário Oficial da União"], ["(?<=[0-9])/AC(?![A-Za-zÀ-ÿ0-9])", ", Acre"], ["(?<=[0-9])/AL(?![A-Za-zÀ-ÿ0-9])", ", Alagoas"], ["(?<=[0-9])/AP(?![A-Za-zÀ-ÿ0-9])", ", Amapá"], ["(?<=[0-9])/AM(?![A-Za-zÀ-ÿ0-9])", ", Amazonas"], ["(?<=[0-9])/BA(?![A-Za-zÀ-ÿ0-9])", ", Bahia"], ["(?<=[0-9])/CE(?![A-Za-zÀ-ÿ0-9])", ", Ceará"], ["(?<=[0-9])/DF(?![A-Za-zÀ-ÿ0-9])", ", Distrito Federal"], ["(?<=[0-9])/ES(?![A-Za-zÀ-ÿ0-9])", ", Espírito Santo"], ["(?<=[0-9])/GO(?![A-Za-zÀ-ÿ0-9])", ", Goiás"], ["(?<=[0-9])/MA(?![A-Za-zÀ-ÿ0-9])", ", Maranhão"], ["(?<=[0-9])/MT(?![A-Za-zÀ-ÿ0-9])", ", Mato Grosso"], ["(?<=[0-9])/MS(?![A-Za-zÀ-ÿ0-9])", ", Mato Grosso do Sul"], ["(?<=[0-9])/MG(?![A-Za-zÀ-ÿ0-9])", ", Minas Gerais"], ["(?<=[0-9])/PA(?![A-Za-zÀ-ÿ0-9])", ", Pará"], ["(?<=[0-9])/PB(?![A-Za-zÀ-ÿ0-9])", ", Paraíba"], ["(?<=[0-9])/PR(?![A-Za-zÀ-ÿ0-9])", ", Paraná"], ["(?<=[0-9])/PE(?![A-Za-zÀ-ÿ0-9])", ", Pernambuco"], ["(?<=[0-9])/PI(?![A-Za-zÀ-ÿ0-9])", ", Piauí"], ["(?<=[0-9])/RJ(?![A-Za-zÀ-ÿ0-9])", ", Rio de Janeiro"], ["(?<=[0-9])/RN(?![A-Za-zÀ-ÿ0-9])", ", Rio Grande do Norte"], ["(?<=[0-9])/RS(?![A-Za-zÀ-ÿ0-9])", ", Rio Grande do Sul"], ["(?<=[0-9])/RO(?![A-Za-zÀ-ÿ0-9])", ", Rondônia"], ["(?<=[0-9])/RR(?![A-Za-zÀ-ÿ0-9])", ", Roraima"], ["(?<=[0-9])/SC(?![A-Za-zÀ-ÿ0-9])", ", Santa Catarina"], ["(?<=[0-9])/SE(?![A-Za-zÀ-ÿ0-9])", ", Sergipe"], ["(?<=[0-9])/SP(?![A-Za-zÀ-ÿ0-9])", ", São Paulo"], ["(?<=[0-9])/TO(?![A-Za-zÀ-ÿ0-9])", ", Tocantins"], ["(?<![0-9.,])1\\.?º", "primeiro"], ["(?<![0-9.,])1\\.?ª", "primeira"], ["(?<![0-9.,])2\\.?º", "segundo"], ["(?<![0-9.,])2\\.?ª", "segunda"], ["(?<![0-9.,])3\\.?º", "terceiro"], ["(?<![0-9.,])3\\.?ª", "terceira"], ["(?<![0-9.,])4\\.?º", "quarto"], ["(?<![0-9.,])4\\.?ª", "quarta"], ["(?<![0-9.,])5\\.?º", "quinto"], ["(?<![0-9.,])5\\.?ª", "quinta"], ["(?<![0-9.,])6\\.?º", "sexto"], ["(?<![0-9.,])6\\.?ª", "sexta"], ["(?<![0-9.,])7\\.?º", "sétimo"], ["(?<![0-9.,])7\\.?ª", "sétima"], ["(?<![0-9.,])8\\.?º", "oitavo"], ["(?<![0-9.,])8\\.?ª", "oitava"], ["(?<![0-9.,])9\\.?º", "nono"], ["(?<![0-9.,])9\\.?ª", "nona"], ["(?<![0-9.,])10\\.?º", "décimo"], ["(?<![0-9.,])10\\.?ª", "décima"], ["(?<![0-9.,])11\\.?º", "décimo primeiro"], ["(?<![0-9.,])11\\.?ª", "décima primeira"], ["(?<![0-9.,])12\\.?º", "décimo segundo"], ["(?<![0-9.,])12\\.?ª", "décima segunda"], ["(?<![0-9.,])13\\.?º", "décimo terceiro"], ["(?<![0-9.,])13\\.?ª", "décima terceira"], ["(?<![0-9.,])14\\.?º", "décimo quarto"], ["(?<![0-9.,])14\\.?ª", "décima quarta"], ["(?<![0-9.,])15\\.?º", "décimo quinto"], ["(?<![0-9.,])15\\.?ª", "décima quinta"], ["(?<![0-9.,])16\\.?º", "décimo sexto"], ["(?<![0-9.,])16\\.?ª", "décima sexta"], ["(?<![0-9.,])17\\.?º", "décimo sétimo"], ["(?<![0-9.,])17\\.?ª", "décima sétima"], ["(?<![0-9.,])18\\.?º", "décimo oitavo"], ["(?<![0-9.,])18\\.?ª", "décima oitava"], ["(?<![0-9.,])19\\.?º", "décimo nono"], ["(?<![0-9.,])19\\.?ª", "décima nona"], ["(?<![0-9.,])20\\.?º", "vigésimo"], ["(?<![0-9.,])20\\.?ª", "vigésima"], ["(?<![0-9.,])21\\.?º", "vigésimo primeiro"], ["(?<![0-9.,])21\\.?ª", "vigésima primeira"], ["(?<![0-9.,])22\\.?º", "vigésimo segundo"], ["(?<![0-9.,])22\\.?ª", "vigésima segunda"], ["(?<![0-9.,])23\\.?º", "vigésimo terceiro"], ["(?<![0-9.,])23\\.?ª", "vigésima terceira"], ["(?<![0-9.,])24\\.?º", "vigésimo quarto"], ["(?<![0-9.,])24\\.?ª", "vigésima quarta"], ["(?<![0-9.,])25\\.?º", "vigésimo quinto"], ["(?<![0-9.,])25\\.?ª", "vigésima quinta"], ["(?<![0-9.,])26\\.?º", "vigésimo sexto"], ["(?<![0-9.,])26\\.?ª", "vigésima sexta"], ["(?<![0-9.,])27\\.?º", "vigésimo sétimo"], ["(?<![0-9.,])27\\.?ª", "vigésima sétima"], ["(?<![0-9.,])28\\.?º", "vigésimo oitavo"], ["(?<![0-9.,])28\\.?ª", "vigésima oitava"], ["(?<![0-9.,])29\\.?º", "vigésimo nono"], ["(?<![0-9.,])29\\.?ª", "vigésima nona"], ["(?<![0-9.,])30\\.?º", "trigésimo"], ["(?<![0-9.,])30\\.?ª", "trigésima"], ["(?<![0-9.,])31\\.?º", "trigésimo primeiro"], ["(?<![0-9.,])31\\.?ª", "trigésima primeira"], ["(?<![0-9.,])32\\.?º", "trigésimo segundo"], ["(?<![0-9.,])32\\.?ª", "trigésima segunda"], ["(?<![0-9.,])33\\.?º", "trigésimo terceiro"], ["(?<![0-9.,])33\\.?ª", "trigésima terceira"], ["(?<![0-9.,])34\\.?º", "trigésimo quarto"], ["(?<![0-9.,])34\\.?ª", "trigésima quarta"], ["(?<![0-9.,])35\\.?º", "trigésimo quinto"], ["(?<![0-9.,])35\\.?ª", "trigésima quinta"], ["(?<![0-9.,])36\\.?º", "trigésimo sexto"], ["(?<![0-9.,])36\\.?ª", "trigésima sexta"], ["(?<![0-9.,])37\\.?º", "trigésimo sétimo"], ["(?<![0-9.,])37\\.?ª", "trigésima sétima"], ["(?<![0-9.,])38\\.?º", "trigésimo oitavo"], ["(?<![0-9.,])38\\.?ª", "trigésima oitava"], ["(?<![0-9.,])39\\.?º", "trigésimo nono"], ["(?<![0-9.,])39\\.?ª", "trigésima nona"], ["(?<![0-9.,])40\\.?º", "quadragésimo"], ["(?<![0-9.,])40\\.?ª", "quadragésima"], ["(?<![0-9.,])41\\.?º", "quadragésimo primeiro"], ["(?<![0-9.,])41\\.?ª", "quadragésima primeira"], ["(?<![0-9.,])42\\.?º", "quadragésimo segundo"], ["(?<![0-9.,])42\\.?ª", "quadragésima segunda"], ["(?<![0-9.,])43\\.?º", "quadragésimo terceiro"], ["(?<![0-9.,])43\\.?ª", "quadragésima terceira"], ["(?<![0-9.,])44\\.?º", "quadragésimo quarto"], ["(?<![0-9.,])44\\.?ª", "quadragésima quarta"], ["(?<![0-9.,])45\\.?º", "quadragésimo quinto"], ["(?<![0-9.,])45\\.?ª", "quadragésima quinta"], ["(?<![0-9.,])46\\.?º", "quadragésimo sexto"], ["(?<![0-9.,])46\\.?ª", "quadragésima sexta"], ["(?<![0-9.,])47\\.?º", "quadragésimo sétimo"], ["(?<![0-9.,])47\\.?ª", "quadragésima sétima"], ["(?<![0-9.,])48\\.?º", "quadragésimo oitavo"], ["(?<![0-9.,])48\\.?ª", "quadragésima oitava"], ["(?<![0-9.,])49\\.?º", "quadragésimo nono"], ["(?<![0-9.,])49\\.?ª", "quadragésima nona"]]/* regras:fim */.map(([p, t]) => [new RegExp(p, "gu"), t]);
+const $ = (id) => document.getElementById(id);
+const ler = (texto) => REGRAS.reduce((s, [p, t]) => s.replace(p, t), texto);
+
+// Marca as palavras que mudaram, comparando por palavra a maior sequência em comum.
+function mostrar(antes, depois) {
+  const saida = $("saida");
+  saida.replaceChildren();
+  const a = antes.split(/(\s+)/), b = depois.split(/(\s+)/);
+  if (a.length * b.length > 4e6) { saida.textContent = depois; return; }
+  const m = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      m[i][j] = a[i] === b[j] ? m[i + 1][j + 1] + 1 : Math.max(m[i + 1][j], m[i][j + 1]);
+  let i = 0, j = 0;
+  while (j < b.length) {
+    if (i < a.length && a[i] === b[j]) { saida.append(b[j]); i++; j++; }
+    else if (i < a.length && m[i + 1][j] >= m[i][j + 1]) i++;
+    else {
+      if (b[j].trim()) { const e = document.createElement("mark"); e.textContent = b[j]; saida.append(e); }
+      else saida.append(b[j]);
+      j++;
+    }
+  }
+}
+
+function falar(texto) {
+  if (!("speechSynthesis" in window)) { $("aviso").textContent = "Este navegador não tem voz. Use os áudios abaixo."; return; }
+  speechSynthesis.cancel();
+  const vozes = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith("pt"));
+  const voz = vozes.find((v) => v.localService && /br/i.test(v.lang)) || vozes.find((v) => v.localService) || vozes[0];
+  $("aviso").textContent = voz ? "" : "Não achei voz em português neste aparelho. A leitura pode sair com sotaque.";
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = "pt-BR";
+  if (voz) fala.voice = voz;
+  speechSynthesis.speak(fala);
+}
+
+const texto = $("texto");
+const atualizar = () => mostrar(texto.value, ler(texto.value));
+texto.addEventListener("input", atualizar);
+$("ouvir").addEventListener("click", () => falar(ler(texto.value)));
+$("original").addEventListener("click", () => falar(texto.value));
+$("parar").addEventListener("click", () => window.speechSynthesis && speechSynthesis.cancel());
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(ler(texto.value)); $("aviso").textContent = "Texto copiado."; }
+  catch { $("aviso").textContent = "Não consegui copiar. Selecione o texto corrigido e copie."; }
+});
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+atualizar();
+</script>
+</body>
+</html>
